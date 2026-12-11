@@ -1,14 +1,154 @@
-<html><head>
-<meta http-equiv="Content-Type" content="text/html; charset=windows-1252">
-</head>
-<body bgcolor="black">
-<center>
-<p align="center">
-</p><div style="color:white;font-family: sans-serif;font-size: xx-large;">Elisabeth "Mimi" VELTSOS</div>
-<p></p>
-<br>
-<iframe align="middle" src="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;embed=1&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;redeemstatus=true&amp;authkey=!AFSMKnt7OG-xlpk" width="804" height="654" frameborder="0" scrolling="no"></iframe>
-</center>
-<br>
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Elisabeth “Mimi” Veltsos · 1945–2017</title>
+<style>
+  :root {
+    --bg: #14120f;
+    --text: #ece6da;
+    --muted: #a39b8c;
+    --accent: #b89b6a;
+    --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    min-height: 100vh;
+    background: radial-gradient(ellipse at top, #1f1b16 0%, var(--bg) 60%);
+    color: var(--text);
+    font-family: var(--serif);
+    line-height: 1.6;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: clamp(4rem, 7vw, 5rem) 1.25rem 2rem;
+  }
 
-</body></html>
+  /* Language: show only the active language's text */
+  html:lang(en) .fr, html:lang(fr) .en { display: none !important; }
+
+  .lang-switch {
+    position: absolute; top: 1rem; right: 1.25rem;
+    display: flex; gap: .25rem; font-size: .8rem; letter-spacing: .12em;
+  }
+  .lang-switch button {
+    font: inherit; color: var(--muted); background: none; border: 0;
+    padding: .3rem .45rem; cursor: pointer; border-bottom: 1px solid transparent;
+  }
+  .lang-switch button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
+  .lang-switch button:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+
+  header { text-align: center; max-width: 42rem; animation: fade 1.6s ease-out both; }
+  h1 {
+    font-weight: 400; font-size: clamp(2rem, 6vw, 3.4rem);
+    line-height: 1.15; margin: 0; letter-spacing: .01em;
+  }
+  h1 .nick { font-style: italic; color: var(--accent); }
+  .dates { margin: .9rem 0 0; color: var(--muted); font-size: 1.1rem; letter-spacing: .12em; }
+  .rule { width: 4rem; height: 1px; background: var(--accent); opacity: .6; margin: 2rem auto; border: 0; }
+  .epigraph { font-style: italic; opacity: .9; font-size: clamp(1.05rem, 2.4vw, 1.25rem); margin: 0; }
+
+  main { width: 100%; max-width: 56rem; margin-top: 2.5rem; animation: fade 1.6s .4s ease-out both; }
+  .frame {
+    position: relative; width: 100%; aspect-ratio: 804 / 654;
+    border-radius: 6px; overflow: hidden;
+    box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(184,155,106,.18);
+    background: #0d0c0a;
+  }
+  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
+  .fallback { text-align: center; font-size: .9rem; color: var(--muted); margin-top: 1rem; }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .nowrap { white-space: nowrap; }
+
+  .memory { text-align: center; margin-top: 3rem; animation: fade 1.6s .8s ease-out both; }
+  .memory p { color: var(--muted); margin: 0 0 1rem; }
+  .memory a.button {
+    display: inline-block; padding: .7rem 1.6rem; border: 1px solid var(--accent);
+    border-radius: 999px; text-decoration: none; color: var(--text); letter-spacing: .04em;
+    transition: background-color .3s, color .3s;
+  }
+  .memory a.button:hover, .memory a.button:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
+
+  footer { margin-top: auto; padding-top: 3rem; font-size: .85rem; color: var(--muted); text-align: center; }
+
+  @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+  @media (prefers-reduced-motion: reduce) {
+    header, main, .memory { animation: none; }
+    .memory a.button { transition: none; }
+  }
+</style>
+</head>
+<body>
+  <nav class="lang-switch" aria-label="Language / Langue">
+    <button type="button" data-lang="en" aria-pressed="true">EN</button>
+    <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+  </nav>
+
+  <header>
+    <h1>Elisabeth <span class="nick">“Mimi”</span> Veltsos</h1>
+    <p class="dates">1945 &ndash; 2017</p>
+    <hr class="rule">
+    <p class="epigraph">
+      <span class="en">In loving memory of a mother, a sister, a grandmother, a wife</span>
+      <span class="fr">À la mémoire d’une mère, d’une sœur, d’une <span class="nowrap">grand-mère</span>, d’une épouse</span>
+    </p>
+  </header>
+
+  <main>
+    <div class="frame">
+      <iframe id="slideshow"
+        src="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;embed=1&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;redeemstatus=true&amp;authkey=!AFSMKnt7OG-xlpk"
+        title="Photo slideshow in memory of Elisabeth Veltsos"
+        loading="lazy" allowfullscreen></iframe>
+    </div>
+    <p class="fallback">
+      <span class="en">If the slideshow does not appear,
+        <a href="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;authkey=!AFSMKnt7OG-xlpk">open it on OneDrive</a>.</span>
+      <span class="fr">Si le diaporama ne s’affiche pas,
+        <a href="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;authkey=!AFSMKnt7OG-xlpk">ouvrez-le sur OneDrive</a>.</span>
+    </p>
+  </main>
+
+  <section class="memory">
+    <p>
+      <span class="en">Would you like to share a memory of Mimi with the family?</span>
+      <span class="fr">Vous souhaitez partager un souvenir de Mimi avec la famille&nbsp;?</span>
+    </p>
+    <a class="button en" href="mailto:elisabeth@veltsos.com?subject=A%20memory%20of%20Mimi">Share a memory</a>
+    <a class="button fr" href="mailto:elisabeth@veltsos.com?subject=Un%20souvenir%20de%20Mimi">Partager un souvenir</a>
+  </section>
+
+  <footer>
+    <span class="en">With love, from her family</span>
+    <span class="fr">Avec tout notre amour, sa famille</span>
+  </footer>
+
+<script>
+  (function () {
+    var titles = {
+      en: { page: "Elisabeth “Mimi” Veltsos · 1945–2017", frame: "Photo slideshow in memory of Elisabeth Veltsos" },
+      fr: { page: "Elisabeth « Mimi » Veltsos · 1945–2017", frame: "Diaporama en mémoire d’Elisabeth Veltsos" }
+    };
+    function setLang(lang) {
+      document.documentElement.lang = lang;
+      document.title = titles[lang].page;
+      document.getElementById("slideshow").title = titles[lang].frame;
+      document.querySelectorAll(".lang-switch button").forEach(function (b) {
+        b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
+      });
+      try { localStorage.setItem("lang", lang); } catch (e) {}
+    }
+    var saved = null;
+    try { saved = localStorage.getItem("lang"); } catch (e) {}
+    var browser = (navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+    setLang(saved === "fr" || saved === "en" ? saved : browser);
+    document.querySelectorAll(".lang-switch button").forEach(function (b) {
+      b.addEventListener("click", function () { setLang(b.dataset.lang); });
+    });
+  })();
+</script>
+</body>
+</html>
