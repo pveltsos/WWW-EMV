@@ -11,14 +11,9 @@ P("16", 523, 501, { en: "Geneva, 2008", fr: "Genève, 2008" })
 
 The page does not display captions yet; showing them is the remaining step.
 
-## Poem text (optional)
-The poems are copied word for word from the original PowerPoint. A few small typos
-could be corrected:
-
-- "Vivre et croire": "Tu ne nous **a** pas quittés" → "Tu ne nous **as** pas quittés"
-- "Ne restez pas…": "le **prompte** essor" → "le **prompt** essor"
-- "Quand je partirai": "que je **poursuite** ma route" → "que je **poursuive** ma route";
-  "quelques **temps**" → "quelque **temps**"
+## Poem text
+Fixed in December 2026: "Tu ne nous as pas quittés", "le prompt essor",
+"que je poursuive ma route", "quelque temps".
 
 ## Poem credits
 Corrected in December 2026:
