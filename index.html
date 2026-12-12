@@ -509,9 +509,10 @@ Et je vous dirai : « bienvenue chez nous ».`,
     el.querySelectorAll("img[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
   }
   function duration(s) {
-    if (s.t === "poem") return Math.max(18000, poems[s.id].lines.length * 55);
-    if (s.t === "end") return 12000;
-    return 6500;
+    // poems: 15 s for the shortest, up to 20 s for the longest
+    if (s.t === "poem") return 15000 + Math.round(5000 * Math.min(1, Math.max(0, (poems[s.id].lines.length - 250) / 850)));
+    if (s.t === "end") return 10000;
+    return 6500; // photos
   }
   function go(i, user) {
     idx = (i + N) % N;
