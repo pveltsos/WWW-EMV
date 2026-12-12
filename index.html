@@ -8,76 +8,194 @@
 <style>
   :root {
     --bg: #14120f;
+    --stage: #0d0c0a;
     --text: #ece6da;
     --muted: #a39b8c;
-    --accent: #b89b6a;
+    --accent: #c4a571;
     --serif: "Iowan Old Style", "Palatino Linotype", Palatino, Georgia, serif;
+    color-scheme: dark;
   }
-  * { box-sizing: border-box; }
+  * { box-sizing: border-box; min-width: 0; }
+  [hidden] { display: none !important; }
   html, body { margin: 0; }
+  html { scroll-behavior: smooth; }
   body {
-    min-height: 100vh;
-    background: radial-gradient(ellipse at top, #1f1b16 0%, var(--bg) 60%);
+    background: var(--bg);
     color: var(--text);
     font-family: var(--serif);
     line-height: 1.6;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: clamp(4rem, 7vw, 5rem) 1.25rem 2rem;
+    overflow-x: clip;
   }
+  a { color: var(--accent); text-underline-offset: 3px; }
+  .nowrap { white-space: nowrap; }
 
   /* Language: show only the active language's text */
   html:lang(en) .fr, html:lang(fr) .en { display: none !important; }
 
   .lang-switch {
-    position: absolute; top: 1rem; right: 1.25rem;
+    position: absolute; top: 1rem; right: 1.25rem; z-index: 5;
     display: flex; gap: .25rem; font-size: .8rem; letter-spacing: .12em;
   }
+  button { font: inherit; color: inherit; }
   .lang-switch button {
-    font: inherit; color: var(--muted); background: none; border: 0;
-    padding: .3rem .45rem; cursor: pointer; border-bottom: 1px solid transparent;
+    color: var(--muted); background: none; border: 0;
+    padding: .5rem .55rem; cursor: pointer; border-bottom: 1px solid transparent;
   }
   .lang-switch button[aria-pressed="true"] { color: var(--text); border-bottom-color: var(--accent); }
-  .lang-switch button:focus-visible { outline: 1px solid var(--accent); outline-offset: 2px; }
+  :focus-visible { outline: 1px solid var(--accent); outline-offset: 3px; }
 
-  header { text-align: center; max-width: 42rem; animation: fade 1.6s ease-out both; }
+  /* Hero: the portrait mosaic, dimmed */
+  .hero {
+    min-height: 92vh; min-height: 92svh;
+    display: grid; place-items: center; text-align: center;
+    padding: 5rem 1.25rem 4rem;
+    background:
+      radial-gradient(ellipse at center, rgba(20,18,15,.5) 0%, rgba(20,18,15,.82) 55%, var(--bg) 100%),
+      url(images/hero-mosaic.jpg) center / cover;
+  }
+  .hero > div { max-width: 44rem; animation: fade 1.6s ease-out both; }
   h1 {
-    font-weight: 400; font-size: clamp(2rem, 6vw, 3.4rem);
-    line-height: 1.15; margin: 0; letter-spacing: .01em;
+    font-weight: 400; font-size: clamp(2.2rem, 6vw, 3.8rem);
+    line-height: 1.12; margin: 0; letter-spacing: .01em;
   }
   h1 .nick { font-style: italic; color: var(--accent); }
   .dates { margin: .9rem 0 0; color: var(--muted); font-size: 1.1rem; letter-spacing: .12em; }
-  .rule { width: 4rem; height: 1px; background: var(--accent); opacity: .6; margin: 2rem auto; border: 0; }
-  .epigraph { font-style: italic; opacity: .9; font-size: clamp(1.05rem, 2.4vw, 1.25rem); margin: 0; }
-
-  main { width: 100%; max-width: 56rem; margin-top: 2.5rem; animation: fade 1.6s .4s ease-out both; }
-  .frame {
-    position: relative; width: 100%; aspect-ratio: 804 / 654;
-    border-radius: 6px; overflow: hidden;
-    box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(184,155,106,.18);
-    background: #0d0c0a;
+  .rule { width: 4rem; height: 1px; background: var(--accent); opacity: .7; margin: 2rem auto; border: 0; }
+  .epigraph { font-style: italic; font-size: clamp(1.05rem, 2.4vw, 1.3rem); margin: 0; }
+  .scroll-cue {
+    display: inline-block; margin-top: 3rem; color: var(--muted); text-decoration: none;
+    font-size: .9rem; letter-spacing: .08em;
   }
-  .frame iframe { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; }
-  .fallback { text-align: center; font-size: .9rem; color: var(--muted); margin-top: 1rem; }
-  a { color: var(--accent); text-underline-offset: 3px; }
-  .nowrap { white-space: nowrap; }
+  .scroll-cue::after { content: ""; display: block; width: 1px; height: 2.5rem; margin: .8rem auto 0; background: linear-gradient(var(--accent), transparent); }
 
-  .memory { text-align: center; margin-top: 3rem; animation: fade 1.6s .8s ease-out both; }
+  /* Slideshow */
+  .show { width: 100%; max-width: 68rem; margin: 0 auto; padding: 0 1.25rem; }
+  .stage {
+    position: relative; width: 100%; aspect-ratio: 3 / 2;
+    border-radius: 6px; overflow: hidden; background: var(--stage);
+    box-shadow: 0 20px 60px rgba(0,0,0,.55), 0 0 0 1px rgba(196,165,113,.18);
+    touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  }
+  .slide {
+    position: absolute; inset: 0; opacity: 0; visibility: hidden; z-index: 0;
+    transition: opacity 1.1s ease, visibility 0s linear 1.1s;
+  }
+  .slide.on { z-index: 1; opacity: 1; visibility: visible; transition: opacity 1.1s ease, visibility 0s; }
+  .slide .blur {
+    position: absolute; inset: -40px; width: calc(100% + 80px); height: calc(100% + 80px);
+    object-fit: cover; filter: blur(30px) brightness(.32) saturate(.9);
+  }
+  .slide .photo {
+    position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+    padding: 1.5rem 1.5rem 3.6rem;
+  }
+  .slide .photo img {
+    max-width: 100%; max-height: 100%; object-fit: contain;
+    box-shadow: 0 12px 40px rgba(0,0,0,.55);
+  }
+  .chapter {
+    position: absolute; left: 1.25rem; bottom: .9rem; right: 9rem;
+    font-style: italic; color: var(--text); opacity: .9; font-size: .95rem;
+    text-shadow: 0 1px 8px rgba(0,0,0,.8);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+
+  /* Poem slides */
+  .poem {
+    position: absolute; inset: 0; display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+    gap: 2rem; padding: 2rem 2.5rem 3.6rem; align-items: center;
+  }
+  .poem .pic { height: 100%; display: flex; align-items: center; justify-content: center; }
+  .poem .pic img { max-width: 100%; max-height: 100%; object-fit: contain; border-radius: 3px; box-shadow: 0 12px 40px rgba(0,0,0,.55); }
+  .poem .txt { max-height: 100%; overflow-y: auto; padding-right: .5rem; scrollbar-width: thin; scrollbar-color: rgba(196,165,113,.4) transparent; }
+  .poem h3 { font-weight: 400; font-style: italic; color: var(--accent); font-size: 1.2rem; margin: 0 0 .9rem; }
+  .poem .lines { white-space: pre-line; font-size: clamp(.86rem, 1.35vw, 1rem); line-height: 1.55; margin: 0; }
+  .poem .credit { margin: 1rem 0 0; color: var(--muted); font-size: .88rem; }
+  .poem .credit::before { content: "— "; }
+
+  /* Closing slide */
+  .end-msg {
+    position: absolute; inset: 0; display: grid; place-items: center; text-align: center; padding: 2rem;
+    background: radial-gradient(ellipse at center, rgba(13,12,10,.55), rgba(13,12,10,.85));
+  }
+  .end-msg p { font-size: clamp(1.5rem, 4vw, 2.6rem); line-height: 1.25; margin: 0; max-width: 18em; }
+  .end-msg .cover { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; z-index: -1; filter: grayscale(.5) sepia(.35) brightness(.7); }
+
+  /* Controls */
+  .nav {
+    position: absolute; top: 50%; transform: translateY(-50%); z-index: 2;
+    width: 2.9rem; height: 2.9rem; border-radius: 50%; border: 1px solid rgba(236,230,218,.25);
+    background: rgba(13,12,10,.45); color: var(--text); cursor: pointer;
+    display: grid; place-items: center; opacity: .75; transition: opacity .3s, background-color .3s;
+  }
+  .nav:hover, .nav:focus-visible { opacity: 1; background: rgba(13,12,10,.75); }
+  .nav.prev { left: .8rem; } .nav.next { right: .8rem; }
+  .nav svg { width: 1.1rem; height: 1.1rem; }
+  .bar {
+    position: absolute; right: .7rem; bottom: .55rem; z-index: 2;
+    display: flex; align-items: center; gap: .2rem; color: var(--muted); font-size: .85rem;
+  }
+  .bar button {
+    background: none; border: 0; color: var(--text); opacity: .8; cursor: pointer;
+    width: 2.4rem; height: 2.4rem; display: grid; place-items: center; border-radius: 50%;
+  }
+  .bar button:hover { opacity: 1; background: rgba(236,230,218,.08); }
+  .bar svg { width: 1.05rem; height: 1.05rem; }
+  .count { font-variant-numeric: tabular-nums; padding: 0 .3rem; }
+
+  .chapters {
+    display: flex; flex-wrap: wrap; justify-content: center; gap: .4rem .5rem;
+    list-style: none; padding: 0; margin: 1.2rem 0 0;
+  }
+  .chapters button {
+    background: none; border: 1px solid rgba(196,165,113,.25); color: var(--muted);
+    border-radius: 999px; padding: .4rem .9rem; font-size: .85rem; cursor: pointer;
+    min-height: 2.4rem; transition: color .3s, border-color .3s;
+  }
+  .chapters button:hover { color: var(--text); }
+  .chapters button[aria-current="true"] { color: var(--text); border-color: var(--accent); }
+
+  .original { text-align: center; color: var(--muted); font-size: .9rem; margin: 1.4rem 0 0; }
+  .show:fullscreen { max-width: none; padding: 0; background: #000; display: flex; flex-direction: column; justify-content: center; }
+  .show:fullscreen .stage { aspect-ratio: auto; height: 100vh; border-radius: 0; box-shadow: none; }
+  .show:fullscreen .chapters, .show:fullscreen .original { display: none; }
+
+  /* Share a memory */
+  .memory { text-align: center; margin: 5rem auto 0; padding: 0 1.25rem; }
   .memory p { color: var(--muted); margin: 0 0 1rem; }
   .memory a.button {
-    display: inline-block; padding: .7rem 1.6rem; border: 1px solid var(--accent);
+    display: inline-block; padding: .75rem 1.7rem; border: 1px solid var(--accent);
     border-radius: 999px; text-decoration: none; color: var(--text); letter-spacing: .04em;
     transition: background-color .3s, color .3s;
   }
   .memory a.button:hover, .memory a.button:focus-visible { background: var(--accent); color: var(--bg); outline: none; }
+  .addr { display: block; margin-top: .8rem; font-size: .85rem; color: var(--muted); }
 
-  footer { margin-top: auto; padding-top: 3rem; font-size: .85rem; color: var(--muted); text-align: center; }
+  /* Time since */
+  .since { text-align: center; margin: 5rem auto 0; padding: 0 1.25rem; max-width: 38rem; }
+  .since hr { width: 2.5rem; height: 1px; border: 0; background: var(--accent); opacity: .5; margin: 0 auto 1.6rem; }
+  .since .span { font-size: clamp(1.15rem, 2.6vw, 1.45rem); margin: 0; font-variant-numeric: lining-nums; }
+  .since .caption { color: var(--muted); font-style: italic; margin: .5rem 0 0; }
+
+  footer { padding: 4rem 1.25rem 2.5rem; font-size: .85rem; color: var(--muted); text-align: center; }
+
+  @media (max-width: 700px) {
+    .stage { aspect-ratio: 4 / 5; }
+    .poem { grid-template-columns: 1fr; grid-template-rows: minmax(0, 2fr) minmax(0, 3fr); gap: 1rem; padding: 1.2rem 1.2rem 3.4rem; align-items: stretch; }
+    .poem .lines { font-size: .9rem; }
+    .slide .photo { padding: 1rem 1rem 3.4rem; }
+    .nav { top: auto; bottom: .55rem; transform: none; width: 2.4rem; height: 2.4rem; border: 0; background: none; opacity: .85; }
+    .nav.prev { left: .4rem; } .nav.next { left: 2.9rem; right: auto; }
+    .chapter { top: .7rem; bottom: auto; left: 1rem; right: 1rem; font-size: .85rem; }
+    .slide .photo { padding: 2.6rem 1rem 3.4rem; }
+  }
 
   @keyframes fade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
   @media (prefers-reduced-motion: reduce) {
-    header, main, .memory { animation: none; }
-    .memory a.button { transition: none; }
+    html { scroll-behavior: auto; }
+    .hero > div { animation: none; }
+    .slide, .slide.on { transition: none; }
+    .memory a.button, .chapters button, .nav { transition: none; }
   }
 </style>
 </head>
@@ -87,29 +205,52 @@
     <button type="button" data-lang="fr" aria-pressed="false">FR</button>
   </nav>
 
-  <header>
-    <h1>Elisabeth <span class="nick">“Mimi”</span> Veltsos</h1>
-    <p class="dates">1945 &ndash; 2017</p>
-    <hr class="rule">
-    <p class="epigraph">
-      <span class="en">In loving memory of a mother, a sister, a grandmother, a wife</span>
-      <span class="fr">À la mémoire d’une mère, d’une sœur, d’une <span class="nowrap">grand-mère</span>, d’une épouse</span>
-    </p>
+  <header class="hero">
+    <div>
+      <h1>Elisabeth <span class="nick">“Mimi”</span> Veltsos</h1>
+      <p class="dates">
+        <span class="en">18 February 1945 &ndash; 10 July 2017</span>
+        <span class="fr">18 février 1945 &ndash; 10 juillet 2017</span>
+      </p>
+      <hr class="rule">
+      <p class="epigraph">
+        <span class="en">In loving memory of a mother, a sister, a grandmother, a wife</span>
+        <span class="fr">À la mémoire d’une mère, d’une sœur, d’une <span class="nowrap">grand-mère</span>, d’une épouse</span>
+      </p>
+      <a class="scroll-cue" href="#slideshow">
+        <span class="en">Her life in pictures</span>
+        <span class="fr">Sa vie en images</span>
+      </a>
+    </div>
   </header>
 
   <main>
-    <div class="frame">
-      <iframe id="slideshow"
-        src="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;embed=1&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;redeemstatus=true&amp;authkey=!AFSMKnt7OG-xlpk"
-        title="Photo slideshow in memory of Elisabeth Veltsos"
-        loading="lazy" allowfullscreen></iframe>
-    </div>
-    <p class="fallback">
-      <span class="en">If the slideshow does not appear,
-        <a href="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;authkey=!AFSMKnt7OG-xlpk">open it on OneDrive</a>.</span>
-      <span class="fr">Si le diaporama ne s’affiche pas,
-        <a href="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;authkey=!AFSMKnt7OG-xlpk">ouvrez-le sur OneDrive</a>.</span>
-    </p>
+    <section class="show" id="slideshow" aria-roledescription="carousel" aria-label="Photos">
+      <div class="stage" id="stage" tabindex="0">
+        <div id="slides" aria-live="off"></div>
+        <button class="nav prev" type="button" id="prev" aria-label="Previous">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>
+        </button>
+        <button class="nav next" type="button" id="next" aria-label="Next">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>
+        </button>
+        <div class="bar">
+          <span class="count" id="count"></span>
+          <button type="button" id="play" aria-label="Pause">
+            <svg id="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><rect x="7" y="5" width="3.2" height="14" rx="1"/><rect x="13.8" y="5" width="3.2" height="14" rx="1"/></svg>
+            <svg id="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" hidden><path d="M8 5.5v13l11-6.5z"/></svg>
+          </button>
+          <button type="button" id="full" aria-label="Full screen">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg>
+          </button>
+        </div>
+      </div>
+      <ul class="chapters" id="chapters" aria-label="Chapters"></ul>
+      <p class="original">
+        <span class="en">Prefer the original slideshow, with its music? <a href="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;authkey=!AFSMKnt7OG-xlpk" target="_blank" rel="noopener">Open the PowerPoint version on OneDrive</a>.</span>
+        <span class="fr">Vous préférez le diaporama d’origine, avec sa musique&nbsp;? <a href="https://onedrive.live.com/edit.aspx?resid=D0167943399C7EF4!5499&amp;redeem=aHR0cHM6Ly8xZHJ2Lm1zL3UvYy9EMDE2Nzk0MzM5OUM3RUY0L1VBVDBmcHc1UTNrV0lJRFFleFVBQUFBQUFGU01LbnQ3T0cteGxwaw&amp;authkey=!AFSMKnt7OG-xlpk" target="_blank" rel="noopener">Ouvrir la version PowerPoint sur OneDrive</a>.</span>
+      </p>
+    </section>
   </main>
 
   <section class="memory">
@@ -117,8 +258,15 @@
       <span class="en">Would you like to share a memory of Mimi with the family?</span>
       <span class="fr">Vous souhaitez partager un souvenir de Mimi avec la famille&nbsp;?</span>
     </p>
-    <a class="button en" href="mailto:elisabeth@veltsos.com?subject=A%20memory%20of%20Mimi">Share a memory</a>
-    <a class="button fr" href="mailto:elisabeth@veltsos.com?subject=Un%20souvenir%20de%20Mimi">Partager un souvenir</a>
+    <a class="button en" href="mailto:mireille@veltsos.com?subject=A%20memory%20of%20Mimi">Share a memory</a>
+    <a class="button fr" href="mailto:mireille@veltsos.com?subject=Un%20souvenir%20de%20Mimi">Partager un souvenir</a>
+    <span class="addr">mireille@veltsos.com</span>
+  </section>
+
+  <section class="since" aria-live="polite">
+    <hr>
+    <p class="span" id="since-span"></p>
+    <p class="caption" id="since-caption"></p>
   </section>
 
   <footer>
@@ -127,28 +275,380 @@
   </footer>
 
 <script>
-  (function () {
-    var titles = {
-      en: { page: "Elisabeth “Mimi” Veltsos · 1945–2017", frame: "Photo slideshow in memory of Elisabeth Veltsos" },
-      fr: { page: "Elisabeth « Mimi » Veltsos · 1945–2017", frame: "Diaporama en mémoire d’Elisabeth Veltsos" }
-    };
-    function setLang(lang) {
-      document.documentElement.lang = lang;
-      document.title = titles[lang].page;
-      document.getElementById("slideshow").title = titles[lang].frame;
-      document.querySelectorAll(".lang-switch button").forEach(function (b) {
-        b.setAttribute("aria-pressed", String(b.dataset.lang === lang));
-      });
-      try { localStorage.setItem("lang", lang); } catch (e) {}
+{
+  /* ---------- Content ---------- */
+  const chapters = [
+    { id: "girl",    en: "A girl, a woman and a wife",                       fr: "Une jeune fille, une femme, une épouse" },
+    { id: "family",  en: "A daughter and a sister",                          fr: "Une fille et une sœur" },
+    { id: "mother",  en: "A mother and a guide",                             fr: "Une mère et un guide" },
+    { id: "friend",  en: "A friend to many…",                                fr: "L’amie de tant de gens…" },
+    { id: "grand",   en: "A special grandmother and a pillar of the family", fr: "Une grand-mère unique, pilier de la famille" },
+    { id: "angel",   en: "An angel forever…",                                fr: "Un ange pour toujours…" }
+  ];
+
+  const poems = {
+    sertillanges: {
+      lines: `Par la mort, la famille ne se détruit pas,
+elle se transforme, une part d'elle va dans l'invisible.
+On croit que la mort est une absence, quand elle est une présence secrète.
+On croit qu'elle crée une infinie distance, alors qu'elle supprime toute distance,
+en ramenant à l'esprit ce qui se localisait dans la chair.
+Que de liens, elle renoue,
+que de barrières elle brise,
+que de murs elle fait crouler,
+que de brouillard elle dissipe,
+si nous le voulons bien.
+Plus il y a d'êtres qui ont quitté le foyer, plus les survivants ont d'attaches célestes.
+Le ciel n'est plus alors uniquement peuplé d'anges, de saints connus ou inconnus et du Dieu mystérieux.
+Il devient familier, c'est la maison de famille, la maison en son étage supérieur, si je puis dire
+et du haut en bas, le souvenir, les secours, les appels se répondent.`,
+      credit: { en: "Father Antonin-Dalmace Sertillanges, O.P.", fr: "Père Antonin-Dalmace Sertillanges, O.P." }
+    },
+    hugo: {
+      title: "La tombe dit à la rose",
+      lines: `La tombe dit à la rose :
+– Des pleurs dont l’aube t’arrose
+Que fais-tu, fleur des amours ?
+
+La rose dit à la tombe :
+– Que fais-tu de ce qui tombe
+Dans ton gouffre ouvert toujours ?
+
+La rose dit : – Tombeau sombre,
+De ces pleurs je fais dans l’ombre
+Un parfum d’ambre et de miel.
+
+La tombe dit : – Fleur plaintive,
+De chaque âme qui m’arrive
+Je fais un ange du ciel !`,
+      credit: { en: "Victor Hugo", fr: "Victor Hugo" }
+    },
+    frye: {
+      title: "Ne restez pas…",
+      lines: `Ne restez pas à pleurer autour de mon cercueil,
+Je ne m’y trouve – je ne dors pas.
+Je suis un millier de vents qui soufflent,
+je suis le scintillement du diamant sur la neige,
+Je suis la lumière du soleil sur le grain mûr,
+je suis la douce pluie d’automne, je suis l’envol hâtif.
+Des oiseaux qui vont commencer leur vol circulaire quand tu t’éveilles dans le calme du matin,
+je suis le prompte essor qui lance vers le ciel où ils tournoient les oiseaux silencieux.
+Je suis la douce étoile qui brille, la nuit,
+Ne restez pas à vous lamenter devant ma tombe, je n’y suis pas : je ne suis pas mort.`,
+      credit: { en: "Mary Elizabeth Frye, “Do Not Stand at My Grave and Weep” (French adaptation)", fr: "Mary Elizabeth Frye, « Do Not Stand at My Grave and Weep » (adaptation française)" }
+    },
+    harkins: {
+      title: "Tu peux pleurer son départ ou…",
+      lines: `Tu peux pleurer son départ
+Ou tu peux sourire parce qu’elle a vécu
+Tu peux fermer les yeux et prier pour qu’elle revienne
+Ou ouvrir les yeux et voir qu’elle est partie
+Ton cœur peut être vide de ne plus la voir
+Ou il peut être rempli de l’amour qu’elle a partagé
+Tu peux tourner le dos à demain et vivre le passé
+Ou tu peux être heureux pour demain à cause du passé
+Tu peux te souvenir d’elle et seulement qu’elle n’est plus
+Ou tu peux chérir sa mémoire et la laisser vivre
+Tu peux pleurer et te renfermer, être vide et tourner le dos
+Ou tu peux faire ce qu’elle aurait voulu, sourire, ouvrir les yeux, aimer et aller de l’avant.`,
+      credit: { en: "David Harkins, “Remember Me” (French adaptation)", fr: "David Harkins, « Remember Me » (adaptation française)" }
+    },
+    poe: {
+      lines: `Because I feel that in the heavens above
+The angels, whispering one to another,
+Can find among their burning tears of love,
+None so devotional as that of "Mother,"
+Therefore, by that dear name I have long called you,
+You who are more than mother unto me.`,
+      credit: { en: "Edgar Allan Poe, “To My Mother” (excerpt)", fr: "Edgar Allan Poe, « To My Mother » (extrait)" }
+    },
+    vivre: {
+      title: "Vivre et croire",
+      lines: `Vivre et croire,
+c’est aussi accepter que la vie contient la mort
+et que la mort contient la vie.
+C’est savoir, au plus profond de soi,
+qu’en fait, rien ne meurt jamais.
+Il n’y a pas de mort,
+il n’y a que des métamorphoses.
+
+Tu ne nous a pas quittés
+Mais tu t’en es allé au pays de la Vie,
+Là où les fleurs
+Plus jamais ne se fanent,
+Là où le temps
+Ne sait plus rien de nous.
+Ignorant les rides et les soirs,
+Là où c’est toujours matin,
+Là où c’est toujours serein.
+
+Tu as quitté nos ombres,
+Nos souffrances et nos peines.
+Tu as pris de l’avance
+Au pays de la Vie.
+
+Je fleurirai mon cœur
+En souvenir de toi,
+Là où tu vis en moi,
+Là où je vis pour toi.
+Et je vivrai deux fois…`,
+      credit: { en: "Father André Marie", fr: "Père André Marie" }
+    },
+    hawaii: {
+      title: "Quand je partirai",
+      lines: `Maintenant que je suis parti, laissez-moi aller
+Même s’il me restait encore des choses à voir et à faire.
+Ma route ne s’arrête pas ici.
+Ne vous attachez pas à moi à travers vos larmes.
+Soyez heureux de toutes les années passées ensemble.
+Je vous ai donné mon amour,
+Et vous pouvez seulement deviner combien de bonheur vous m’avez apporté.
+Je vous remercie pour l’amour que vous m’avez témoigné
+Mais il est temps maintenant que je poursuite ma route.
+Pleurez-moi quelques temps, si pleurer il vous faut.
+Et ensuite, laissez votre peine se transformer en joie
+Car c’est pour un moment seulement que nous nous séparons
+Bénissez donc les souvenirs qui sont dans votre cœur.
+Je ne serai pas très loin, car la vie se poursuit
+Si vous avez besoin de moi, appelez-moi, je viendrai
+Même si vous ne pouvez me voir ou me toucher. Je serai près de vous.
+Et si vous écoutez avec votre cœur,
+Vous percevrez tout mon amour autour de vous dans sa douceur et sa clarté.
+Et puis, quand vous viendrez à votre tour par ici,
+Je vous accueillerai avec le sourire
+Et je vous dirai : « bienvenue chez nous ».`,
+      credit: { en: "Hawaiian poem", fr: "Poème hawaïen" }
     }
-    var saved = null;
-    try { saved = localStorage.getItem("lang"); } catch (e) {}
-    var browser = (navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
-    setLang(saved === "fr" || saved === "en" ? saved : browser);
-    document.querySelectorAll(".lang-switch button").forEach(function (b) {
-      b.addEventListener("click", function () { setLang(b.dataset.lang); });
+  };
+
+  // Photo slides: [file number, natural width, natural height]. Captions are a future to-do (see TODO.md).
+  const P = (n, w, h, cap) => ({ t: "photo", f: n, w, h, cap: cap || null });
+  const Q = (id, n) => ({ t: "poem", id, f: n });
+  const show = [
+    Q("sertillanges", "52"),
+    { ch: "girl" },   P("01", 1247, 1600), P("02", 1374, 910),
+    { ch: "family" }, P("03", 880, 646), P("04", 992, 646),
+    Q("hugo", "57"),
+    { ch: "mother" }, P("05", 1600, 959), P("06", 868, 1340), P("07", 1600, 1423), P("08", 295, 417), P("09", 1200, 1600), P("10", 1200, 1600),
+    Q("frye", "53"),
+    P("11", 1600, 1286), P("12", 450, 600), P("13", 829, 768), P("14", 1200, 1600), P("15", 1361, 1600), P("16", 523, 501),
+    Q("harkins", "54"),
+    P("17", 1132, 1324), P("18", 1200, 1600), P("19", 691, 840), P("20", 450, 600), P("21", 450, 600), P("22", 1600, 1420),
+    Q("poe", "55"),
+    { ch: "friend" }, P("23", 1600, 680), P("24", 1600, 1200), P("25", 646, 1271), P("26", 1600, 1200), P("27", 800, 600), P("28", 1600, 1374), P("29", 1600, 1182), P("30", 1600, 1262), P("31", 450, 600), P("32", 278, 466),
+    Q("vivre", "56"),
+    { ch: "grand" }, P("33", 1600, 1461), P("34", 421, 269), P("35", 1600, 1310), P("36", 1309, 1600), P("37", 294, 199), P("38", 800, 600), P("39", 1600, 958), P("40", 1600, 905), P("41", 1600, 1200), P("42", 1600, 905), P("43", 1600, 905), P("44", 1600, 905), P("45", 1600, 1200), P("46", 1200, 1600), P("47", 450, 600), P("48", 1443, 1020),
+    { ch: "angel" },  P("50", 1200, 1600), P("51", 1576, 1600),
+    Q("hawaii", "58"),
+    { t: "end", f: "59" }
+  ];
+
+  /* ---------- Build slides ---------- */
+  const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+  const bi = o => `<span class="en">${esc(o.en)}</span><span class="fr">${esc(o.fr)}</span>`;
+  const chById = Object.fromEntries(chapters.map(c => [c.id, c]));
+  const src = n => `photos/${n}.jpg`;
+
+  const slides = [];
+  let cur = null;
+  for (const item of show) {
+    if (item.ch) { cur = item.ch; continue; }
+    slides.push(Object.assign({ chapter: item.t === "photo" ? cur : null }, item));
+  }
+  const firstOf = {};
+  slides.forEach((s, i) => { if (s.chapter && !(s.chapter in firstOf)) firstOf[s.chapter] = i; });
+
+  const box = document.getElementById("slides");
+  box.innerHTML = slides.map((s, i) => {
+    if (s.t === "photo") {
+      // never enlarge small scans more than 1.6x
+      const lim = `max-width:min(100%,${Math.round(s.w * 1.6)}px);max-height:min(100%,${Math.round(s.h * 1.6)}px)`;
+      const label = s.chapter ? chById[s.chapter] : null;
+      return `<div class="slide" role="group" aria-roledescription="slide">
+        <img class="blur" data-src="${src(s.f)}" alt="" aria-hidden="true">
+        <div class="photo"><img data-src="${src(s.f)}" style="${lim}" alt="${label ? esc(label.en) : "Mimi"}" data-alt-fr="${label ? esc(label.fr) : "Mimi"}"></div>
+        ${label ? `<p class="chapter">${bi(label)}</p>` : ""}
+      </div>`;
+    }
+    if (s.t === "poem") {
+      const p = poems[s.id];
+      return `<div class="slide" role="group" aria-roledescription="slide">
+        <img class="blur" data-src="${src(s.f)}" alt="" aria-hidden="true">
+        <div class="poem">
+          <div class="pic"><img data-src="${src(s.f)}" alt=""></div>
+          <div class="txt">
+            ${p.title ? `<h3>${esc(p.title)}</h3>` : ""}
+            <p class="lines" lang="${s.id === "poe" ? "en" : "fr"}">${esc(p.lines)}</p>
+            <p class="credit">${bi(p.credit)}</p>
+          </div>
+        </div>
+      </div>`;
+    }
+    return `<div class="slide" role="group" aria-roledescription="slide">
+      <div class="end-msg">
+        <img class="cover" data-src="${src(s.f)}" alt="">
+        <p>${bi({ en: "We will forever love you and miss you", fr: "Nous t’aimerons toujours, tu nous manqueras toujours" })}</p>
+      </div>
+    </div>`;
+  }).join("");
+
+  const els = [...box.children];
+  const N = els.length;
+
+  document.getElementById("chapters").innerHTML = chapters.map(c =>
+    `<li><button type="button" data-ch="${c.id}">${bi(c)}</button></li>`).join("");
+
+  /* ---------- Behaviour ---------- */
+  const reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const countEl = document.getElementById("count");
+  const playBtn = document.getElementById("play");
+  let idx = 0, playing = !reduced, timer = null, visible = false;
+
+  function load(i) {
+    const el = els[(i + N) % N];
+    el.querySelectorAll("img[data-src]").forEach(img => { img.src = img.dataset.src; img.removeAttribute("data-src"); });
+  }
+  function duration(s) {
+    if (s.t === "poem") return Math.max(18000, poems[s.id].lines.length * 55);
+    if (s.t === "end") return 12000;
+    return 6500;
+  }
+  function go(i, user) {
+    idx = (i + N) % N;
+    els.forEach((el, k) => {
+      el.classList.toggle("on", k === idx);
+      el.setAttribute("aria-hidden", k === idx ? "false" : "true");
     });
-  })();
+    [idx, idx + 1, idx + 2, idx - 1].forEach(load);
+    countEl.textContent = `${idx + 1} / ${N}`;
+    const ch = slides[idx].chapter;
+    let active = ch;
+    if (!active) { for (let k = idx; k >= 0; k--) if (slides[k].chapter) { active = slides[k].chapter; break; } }
+    document.querySelectorAll("#chapters button").forEach(b => b.setAttribute("aria-current", String(b.dataset.ch === active)));
+    const txt = els[idx].querySelector(".txt"); if (txt) txt.scrollTop = 0;
+    schedule();
+  }
+  function schedule() {
+    clearTimeout(timer);
+    if (playing && visible && !document.hidden) timer = setTimeout(() => go(idx + 1), duration(slides[idx]));
+  }
+  function setPlaying(p) {
+    playing = p;
+    document.getElementById("icon-pause").hidden = !p;
+    document.getElementById("icon-play").hidden = p;
+    setLabels();
+    schedule();
+  }
+
+  document.getElementById("prev").addEventListener("click", () => go(idx - 1, true));
+  document.getElementById("next").addEventListener("click", () => go(idx + 1, true));
+  playBtn.addEventListener("click", () => setPlaying(!playing));
+  document.getElementById("chapters").addEventListener("click", e => {
+    const b = e.target.closest("button[data-ch]"); if (b) go(firstOf[b.dataset.ch], true);
+  });
+
+  const section = document.getElementById("slideshow");
+  document.getElementById("full").addEventListener("click", () => {
+    try {
+      if (document.fullscreenElement) document.exitFullscreen();
+      else if (section.requestFullscreen) section.requestFullscreen().catch(() => {});
+    } catch (e) {}
+  });
+
+  document.addEventListener("keydown", e => {
+    if (e.altKey || e.ctrlKey || e.metaKey) return;
+    if (!visible && !document.fullscreenElement) return;
+    if (e.key === "ArrowLeft") { go(idx - 1, true); e.preventDefault(); }
+    else if (e.key === "ArrowRight") { go(idx + 1, true); e.preventDefault(); }
+    else if (e.key === " " && document.activeElement === document.getElementById("stage")) { setPlaying(!playing); e.preventDefault(); }
+  });
+
+  // swipe
+  const stage = document.getElementById("stage");
+  let sx = null, sy = null;
+  stage.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse") { sx = e.clientX; sy = e.clientY; } });
+  stage.addEventListener("pointerup", e => {
+    if (sx === null) return;
+    const dx = e.clientX - sx, dy = e.clientY - sy; sx = sy = null;
+    if (Math.abs(dx) > 45 && Math.abs(dx) > Math.abs(dy) * 1.3) go(idx + (dx < 0 ? 1 : -1), true);
+  });
+  stage.addEventListener("pointercancel", () => { sx = sy = null; });
+
+  // only advance while the slideshow is on screen and the tab is visible
+  const io = new IntersectionObserver(entries => { visible = entries[0].isIntersecting; schedule(); }, { threshold: 0.35 });
+  io.observe(stage);
+  document.addEventListener("visibilitychange", schedule);
+
+  /* ---------- Time since 10 July 2017 ---------- */
+  function since() {
+    const start = new Date(2017, 6, 10);
+    const now = new Date(); const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+    let y = today.getFullYear() - start.getFullYear();
+    let m = today.getMonth() - start.getMonth();
+    let d = today.getDate() - start.getDate();
+    if (d < 0) { m -= 1; d += new Date(today.getFullYear(), today.getMonth(), 0).getDate(); }
+    if (m < 0) { y -= 1; m += 12; }
+    const days = Math.round((Date.UTC(today.getFullYear(), today.getMonth(), today.getDate()) - Date.UTC(2017, 6, 10)) / 86400000);
+    return { y, m, d, days };
+  }
+
+  /* ---------- Language ---------- */
+  const T = {
+    en: {
+      page: "Elisabeth “Mimi” Veltsos · 1945–2017",
+      prev: "Previous", next: "Next", play: "Play", pause: "Pause", full: "Full screen", photos: "Photos of Mimi", chapters: "Chapters",
+      unit: (n, one, many) => `${n.toLocaleString("en")} ${n === 1 ? one : many}`,
+      span: t => {
+        const parts = [T.en.unit(t.y, "year", "years"), T.en.unit(t.m, "month", "months"), T.en.unit(t.d, "day", "days")].filter((p, i) => [t.y, t.m, t.d][i] > 0);
+        return parts.length > 1 ? parts.slice(0, -1).join(", ") + " and " + parts[parts.length - 1] : parts[0] || "Today";
+      },
+      caption: t => `${t.days.toLocaleString("en")} days since you left us, and we miss you more with every one of them.`
+    },
+    fr: {
+      page: "Elisabeth « Mimi » Veltsos · 1945–2017",
+      prev: "Précédent", next: "Suivant", play: "Lecture", pause: "Pause", full: "Plein écran", photos: "Photos de Mimi", chapters: "Chapitres",
+      unit: (n, one, many) => `${n.toLocaleString("fr")} ${n > 1 ? many : one}`,
+      span: t => {
+        const parts = [T.fr.unit(t.y, "an", "ans"), T.fr.unit(t.m, "mois", "mois"), T.fr.unit(t.d, "jour", "jours")].filter((p, i) => [t.y, t.m, t.d][i] > 0);
+        return parts.length > 1 ? parts.slice(0, -1).join(", ") + " et " + parts[parts.length - 1] : parts[0] || "Aujourd’hui";
+      },
+      caption: t => `Cela fait ${t.days.toLocaleString("fr")} jours que tu nous as quittés, et tu nous manques chaque jour un peu plus.`
+    }
+  };
+  let lang = "en";
+  function setLabels() {
+    const t = T[lang];
+    document.getElementById("prev").setAttribute("aria-label", t.prev);
+    document.getElementById("next").setAttribute("aria-label", t.next);
+    playBtn.setAttribute("aria-label", playing ? t.pause : t.play);
+    document.getElementById("full").setAttribute("aria-label", t.full);
+    section.setAttribute("aria-label", t.photos);
+    document.getElementById("chapters").setAttribute("aria-label", t.chapters);
+  }
+  function setLang(l) {
+    lang = l;
+    document.documentElement.lang = l;
+    document.title = T[l].page;
+    document.querySelectorAll(".lang-switch button").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.lang === l)));
+    document.querySelectorAll(".photo img").forEach(img => {
+      if (!img.dataset.altEn) img.dataset.altEn = img.alt;
+      img.alt = l === "fr" ? img.dataset.altFr : img.dataset.altEn;
+    });
+    const s = since();
+    document.getElementById("since-span").textContent = T[l].span(s);
+    document.getElementById("since-caption").textContent = T[l].caption(s);
+    setLabels();
+    try { localStorage.setItem("lang", l); } catch (e) {}
+  }
+  let saved = null;
+  try { saved = localStorage.getItem("lang"); } catch (e) {}
+  const browser = (navigator.language || "").toLowerCase().indexOf("fr") === 0 ? "fr" : "en";
+  setLang(saved === "fr" || saved === "en" ? saved : browser);
+  document.querySelectorAll(".lang-switch button").forEach(b => b.addEventListener("click", () => setLang(b.dataset.lang)));
+
+  setPlaying(playing);
+  go(0);
+}
 </script>
 </body>
 </html>
